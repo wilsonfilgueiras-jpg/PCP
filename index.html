@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão da Produção - Guia Completo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+/* Design System */
+:root {
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --font-family-base: 'Segoe UI', Roboto, -apple-system, sans-serif;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --radius-base: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--color-charcoal-700);
+    --color-surface: var(--color-charcoal-800);
+    --color-text: var(--color-gray-200);
+    --color-text-secondary: rgba(167, 169, 169, 0.7);
+    --color-primary: var(--color-teal-300);
+    --color-primary-hover: var(--color-teal-400);
+    --color-border: rgba(119, 124, 124, 0.3);
+    --color-card-border: rgba(119, 124, 124, 0.2);
+  }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-base);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+/* Header */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--color-primary);
+  color: white;
+  padding: var(--space-20) var(--space-24);
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+}
+
+.header h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  position: absolute;
+  left: var(--space-20);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Sidebar Navigation */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 80px;
+  width: 280px;
+  height: calc(100vh - 80px);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  padding: var(--space-24) 0;
+  z-index: 50;
+  transition: transform 0.3s ease;
+}
+
+.sidebar.hidden {
+  transform: translateX(-100%);
+}
+
+/* Accordion Menu */
+.accordion-section {
+  margin-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-16) var(--space-20);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--color-surface);
+}
+
+.accordion-header:hover {
+  background: var(--color-bg-1);
+}
+
+.accordion-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.accordion-title i {
+  color: var(--color-primary);
+  font-size: 1.1rem;
+}
+
+.accordion-icon {
+  color: var(--color-text-secondary);
+  transition: transform 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.accordion-header.active .accordion-icon {
+  transform: rotate(45deg);
+}
+
+.accordion-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  background: var(--color-background);
+}
+
+.accordion-content.active {
+  max-height: 500px;
+}
+
+.nav-link {
+  display: block;
+  padding: var(--space-12) var(--space-20) var(--space-12) var(--space-32);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  font-size: 0.9rem;
+}
+
+.nav-link:hover {
+  background: var(--color-bg-1);
+  border-left-color: var(--color-primary);
+  padding-left: 36px;
+}
+
+.nav-link.active {
+  background: var(--color-bg-1);
+  border-left-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.nav-link i {
+  margin-right: var(--space-12);
+  width: 16px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+/* Main Content */
+.main-content {
+  margin-left: 280px;
+  margin-top: 80px;
+  padding: var(--space-32);
+  max-width: 1200px;
+}
+
+.section {
+  margin-bottom: 60px;
+  scroll-margin-top: 100px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+  padding-bottom: var(--space-16);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.section-header i {
+  font-size: 2rem;
+  color: var(--color-primary);
+}
+
+.section-header h2 {
+  font-size: 2rem;
+  color: var(--color-text);
+}
+
+.subsection {
+  margin-bottom: var(--space-32);
+}
+
+.subsection h3 {
+  font-size: 1.5rem;
+  margin-bottom: var(--space-16);
+  color: var(--color-text);
+}
+
+.subsection h4 {
+  font-size: 1.2rem;
+  margin-bottom: var(--space-12);
+  color: var(--color-text);
+}
+
+/* Cards */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-24);
+  margin-bottom: var(--space-16);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.card-highlight {
+  background: var(--color-bg-1);
+  border-left: 4px solid var(--color-primary);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-20);
+  margin-bottom: var(--space-24);
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: var(--space-12);
+  color: var(--color-text);
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-8);
+}
+
+/* Níveis Cards */
+.nivel-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-24);
+  position: relative;
+  overflow: hidden;
+}
+
+.nivel-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+
+.nivel-estrategico::before { background: #2563eb; }
+.nivel-tatico::before { background: #059669; }
+.nivel-operacional::before { background: #f59e0b; }
+
+.nivel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.nivel-icon {
+  font-size: 1.5rem;
+}
+
+.nivel-estrategico .nivel-icon { color: #2563eb; }
+.nivel-tatico .nivel-icon { color: #059669; }
+.nivel-operacional .nivel-icon { color: #f59e0b; }
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 4px 4px 4px 0;
+}
+
+.badge-blue { background: var(--color-bg-1); color: #2563eb; }
+.badge-green { background: var(--color-bg-3); color: #059669; }
+.badge-orange { background: var(--color-bg-2); color: #f59e0b; }
+
+/* Timeline */
+.timeline {
+  position: relative;
+  padding: var(--space-32) 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border);
+  transform: translateX(-50%);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: var(--space-32);
+  display: flex;
+  align-items: center;
+}
+
+.timeline-item:nth-child(odd) {
+  flex-direction: row;
+}
+
+.timeline-item:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+.timeline-content {
+  width: 45%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-20);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-marker {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  z-index: 2;
+}
+
+/* Lista */
+.list-icon {
+  list-style: none;
+  padding: 0;
+}
+
+.list-icon li {
+  padding: var(--space-8) 0;
+  display: flex;
+  align-items: start;
+  gap: var(--space-12);
+}
+
+.list-icon li i {
+  color: var(--color-primary);
+  margin-top: 4px;
+}
+
+/* Expandable */
+.expandable {
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-base);
+  margin-bottom: var(--space-12);
+  overflow: hidden;
+}
+
+.expandable-header {
+  padding: var(--space-16);
+  background: var(--color-surface);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.expandable-header:hover {
+  background: var(--color-bg-1);
+}
+
+.expandable-header h4 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.expandable-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  padding: 0 var(--space-16);
+}
+
+.expandable-content.active {
+  max-height: 2000px;
+  padding: var(--space-16);
+}
+
+.expand-icon {
+  transition: transform 0.3s;
+}
+
+.expand-icon.rotated {
+  transform: rotate(180deg);
+}
+
+/* Exemplo Box */
+.exemplo-box {
+  background: var(--color-bg-3);
+  border-left: 4px solid #059669;
+  border-radius: var(--radius-base);
+  padding: var(--space-20);
+  margin: var(--space-20) 0;
+}
+
+.exemplo-box h4 {
+  color: #059669;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+/* Tabela */
+.table-container {
+  overflow-x: auto;
+  margin: var(--space-20) 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+
+table th,
+table td {
+  padding: var(--space-12);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+table th {
+  background: var(--color-bg-1);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+table tr:hover {
+  background: var(--color-bg-1);
+}
+
+/* Árvore de Produto */
+.tree {
+  padding: var(--space-20);
+}
+
+.tree-node {
+  margin: var(--space-8) 0 var(--space-8) var(--space-24);
+  position: relative;
+}
+
+.tree-node::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 10px;
+  width: 15px;
+  height: 2px;
+  background: var(--color-border);
+}
+
+.tree-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-base);
+  margin-bottom: var(--space-8);
+}
+
+.tree-level-0 {
+  background: var(--color-bg-1);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.tree-level-1 {
+  background: var(--color-bg-3);
+}
+
+.tree-level-2 {
+  background: var(--color-bg-2);
+  font-size: 0.9rem;
+}
+
+/* PERT/CPM Diagram */
+.network-diagram {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-32);
+  margin: var(--space-20) 0;
+  overflow-x: auto;
+}
+
+.activity-node {
+  display: inline-block;
+  min-width: 80px;
+  padding: var(--space-16);
+  background: white;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-base);
+  text-align: center;
+  margin: var(--space-8);
+  box-shadow: var(--shadow-sm);
+}
+
+.activity-node.critical {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+.activity-code {
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4px;
+}
+
+.activity-duration {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hamburger {
+    display: block;
+  }
+
+  .header h1 {
+    font-size: 1.3rem;
+    text-align: center;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.active {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: var(--space-16);
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline::before {
+    left: 20px;
+  }
+
+  .timeline-item {
+    flex-direction: row !important;
+    padding-left: 50px;
+  }
+
+  .timeline-content {
+    width: 100%;
+  }
+
+  .timeline-marker {
+    left: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .section-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .section-header i {
+    font-size: 1.5rem;
+  }
+}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h1><i class="fas fa-industry"></i> Gestão da Produção - Guia Completo</h1>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="accordion-section">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Planejamento da Produção</span>
+                </div>
+                <i class="fas fa-plus accordion-icon"></i>
+            </div>
+            <div class="accordion-content">
+                <a href="#planejamento" class="nav-link">
+                    <i class="fas fa-info-circle"></i>Definição
+                </a>
+                <a href="#niveis" class="nav-link">
+                    <i class="fas fa-layer-group"></i>Níveis
+                </a>
+                <a href="#instrumentos" class="nav-link">
+                    <i class="fas fa-tools"></i>Instrumentos
+                </a>
+            </div>
+        </div>
+
+        <div class="accordion-section">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    <i class="fas fa-laptop-code"></i>
+                    <span>Softwares de Gestão</span>
+                </div>
+                <i class="fas fa-plus accordion-icon"></i>
+            </div>
+            <div class="accordion-content">
+                <a href="#softwares" class="nav-link">
+                    <i class="fas fa-table"></i>Planilhas
+                </a>
+                <a href="#softwares" class="nav-link">
+                    <i class="fas fa-box-open"></i>MRP I
+                </a>
+                <a href="#softwares" class="nav-link">
+                    <i class="fas fa-industry"></i>MRP II
+                </a>
+                <a href="#softwares" class="nav-link">
+                    <i class="fas fa-building"></i>ERP
+                </a>
+                <a href="#softwares" class="nav-link">
+                    <i class="fas fa-microchip"></i>MES
+                </a>
+            </div>
+        </div>
+
+        <div class="accordion-section">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="accordion-title">
+                    <i class="fas fa-cogs"></i>
+                    <span>Processos Produtivos</span>
+                </div>
+                <i class="fas fa-plus accordion-icon"></i>
+            </div>
+            <div class="accordion-content">
+                <a href="#processo-produtivo" class="nav-link">
+                    <i class="fas fa-circle-notch"></i>Processo
+                </a>
+                <a href="#leiaute" class="nav-link">
+                    <i class="fas fa-sitemap"></i>Leiaute
+                </a>
+                <a href="#roteiro" class="nav-link">
+                    <i class="fas fa-route"></i>Roteiro
+                </a>
+                <a href="#mapeamento" class="nav-link">
+                    <i class="fas fa-project-diagram"></i>Mapeamento
+                </a>
+                <a href="#arvore" class="nav-link">
+                    <i class="fas fa-tree"></i>Árvore
+                </a>
+                <a href="#pert-cpm" class="nav-link">
+                    <i class="fas fa-network-wired"></i>PERT/CPM
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- 1. Planejamento da Produção -->
+        <section id="planejamento" class="section">
+            <div class="section-header">
+                <i class="fas fa-chart-line"></i>
+                <h2>1. Planejamento da Produção</h2>
+            </div>
+
+            <div class="subsection">
+                <h3><i class="fas fa-info-circle"></i> 1.1 Definição</h3>
+                <div class="card card-highlight">
+                    <p style="font-size: 1.1rem; line-height: 1.8;">
+                        O <strong>Planejamento e Controle da Produção (PCP)</strong> é o processo de gerenciar, programar e controlar todas as atividades e recursos necessários para transformar matéria-prima em produtos acabados. Responde às perguntas fundamentais:
+                    </p>
+                    <ul class="list-icon" style="margin-top: 16px;">
+                        <li><i class="fas fa-check-circle"></i><strong>O que</strong> fabricar?</li>
+                        <li><i class="fas fa-check-circle"></i><strong>Como</strong> fabricar?</li>
+                        <li><i class="fas fa-check-circle"></i><strong>Quando</strong> fabricar?</li>
+                        <li><i class="fas fa-check-circle"></i><strong>Quanto</strong> fabricar?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="subsection" id="niveis">
+                <h3><i class="fas fa-layer-group"></i> 1.2 Níveis de Planejamento</h3>
+                <p style="margin-bottom: 24px; color: var(--color-text-secondary);">O planejamento da produção é organizado em três níveis hierárquicos, cada um com responsabilidades e horizontes de tempo específicos:</p>
+                
+                <div class="card-grid">
+                    <div class="card nivel-card nivel-estrategico">
+                        <div class="nivel-header">
+                            <i class="fas fa-chess-king nivel-icon"></i>
+                            <div>
+                                <h4 class="card-title">Nível Estratégico</h4>
+                                <span class="badge badge-blue">Longo Prazo (1-5 anos)</span>
+                            </div>
+                        </div>
+                        <p class="card-subtitle" style="margin-bottom: 16px;">
+                            Planejamento de longo prazo que define políticas estratégicas para a empresa
+                        </p>
+                        <p style="margin-bottom: 12px;"><strong>Responsabilidade:</strong> Alta direção</p>
+                        <p style="margin-bottom: 8px; font-weight: 600;">Exemplos:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-arrow-right"></i>Definir capacidade de produção futura</li>
+                            <li><i class="fas fa-arrow-right"></i>Escolher tecnologias de produção</li>
+                            <li><i class="fas fa-arrow-right"></i>Estabelecer metas de mercado</li>
+                            <li><i class="fas fa-arrow-right"></i>Planejar expansão de instalações</li>
+                        </ul>
+                    </div>
+
+                    <div class="card nivel-card nivel-tatico">
+                        <div class="nivel-header">
+                            <i class="fas fa-chess-rook nivel-icon"></i>
+                            <div>
+                                <h4 class="card-title">Nível Tático</h4>
+                                <span class="badge badge-green">Médio Prazo (3-18 meses)</span>
+                            </div>
+                        </div>
+                        <p class="card-subtitle" style="margin-bottom: 16px;">
+                            Planejamento de médio prazo onde é desenvolvido o Plano Mestre de Produção (PMP)
+                        </p>
+                        <p style="margin-bottom: 12px;"><strong>Responsabilidade:</strong> Gerência média</p>
+                        <p style="margin-bottom: 8px; font-weight: 600;">Exemplos:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-arrow-right"></i>Desenvolver Plano Mestre de Produção</li>
+                            <li><i class="fas fa-arrow-right"></i>Planejar necessidades de materiais</li>
+                            <li><i class="fas fa-arrow-right"></i>Gerenciar demanda</li>
+                            <li><i class="fas fa-arrow-right"></i>Definir níveis de estoque</li>
+                        </ul>
+                    </div>
+
+                    <div class="card nivel-card nivel-operacional">
+                        <div class="nivel-header">
+                            <i class="fas fa-chess-pawn nivel-icon"></i>
+                            <div>
+                                <h4 class="card-title">Nível Operacional</h4>
+                                <span class="badge badge-orange">Curto Prazo (dias/semanas)</span>
+                            </div>
+                        </div>
+                        <p class="card-subtitle" style="margin-bottom: 16px;">
+                            Programas de curto prazo com produção programada e acompanhamento do chão de fábrica
+                        </p>
+                        <p style="margin-bottom: 12px;"><strong>Responsabilidade:</strong> Supervisores e operadores</p>
+                        <p style="margin-bottom: 8px; font-weight: 600;">Exemplos:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-arrow-right"></i>Emitir ordens de produção</li>
+                            <li><i class="fas fa-arrow-right"></i>Sequenciar operações diárias</li>
+                            <li><i class="fas fa-arrow-right"></i>Controlar estoques em tempo real</li>
+                            <li><i class="fas fa-arrow-right"></i>Acompanhar execução das tarefas</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exemplo-box">
+                    <h4><i class="fas fa-lightbulb"></i> Exemplo Prático - Fábrica de Móveis</h4>
+                    <p><strong>Estratégico:</strong> A empresa decide expandir a capacidade instalada em 40% nos próximos 3 anos, investindo em novas máquinas CNC.</p>
+                    <p><strong>Tático:</strong> O gerente de produção desenvolve o plano mestre para os próximos 6 meses, definindo que serão produzidas 500 mesas, 800 cadeiras e 200 armários.</p>
+                    <p><strong>Operacional:</strong> O supervisor emite ordem de produção para fabricar 20 mesas na próxima semana, alocando 3 operadores e reservando as máquinas necessárias.</p>
+                </div>
+            </div>
+
+            <div class="subsection" id="instrumentos">
+                <h3><i class="fas fa-tools"></i> 1.3 Instrumentos do PCP</h3>
+                <p style="margin-bottom: 20px; color: var(--color-text-secondary);">Ferramentas e técnicas utilizadas para planejar e controlar a produção:</p>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-chart-area"></i> Previsão de Demanda</h4>
+                        <p>Estimativa de vendas futuras baseada em dados históricos e tendências de mercado</p>
+                    </div>
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-boxes"></i> Controle de Estoques</h4>
+                        <p>Gestão de níveis de estoque de matérias-primas, produtos em processo e acabados</p>
+                    </div>
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-calendar-alt"></i> Programação da Produção</h4>
+                        <p>Definição de quando e em que sequência os produtos serão fabricados</p>
+                    </div>
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-file-invoice"></i> Ordens de Fabricação</h4>
+                        <p>Documentos que autorizam e especificam o que deve ser produzido</p>
+                    </div>
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-sync-alt"></i> Kanban e JIT</h4>
+                        <p>Sistema de puxar produção e eliminar desperdícios através de cartões visuais</p>
+                    </div>
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-cubes"></i> MRP</h4>
+                        <p>Planejamento de Necessidades de Materiais para garantir disponibilidade</p>
+                    </div>
+                    <div class="card">
+                        <h4 class="card-title"><i class="fas fa-tachometer-alt"></i> Análise de Capacidade</h4>
+                        <p>Verificação se os recursos disponíveis atendem à demanda planejada</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Softwares de Gestão -->
+        <section id="softwares" class="section">
+            <div class="section-header">
+                <i class="fas fa-laptop-code"></i>
+                <h2>2. Softwares de Gestão da Produção</h2>
+            </div>
+
+            <p style="margin-bottom: 32px; font-size: 1.05rem; color: var(--color-text-secondary);">
+                A evolução tecnológica trouxe sistemas cada vez mais sofisticados para gerenciar a produção. Veja a linha do tempo:
+            </p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <i class="fas fa-table"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h4 style="color: var(--color-primary); margin-bottom: 12px;">Planilhas Eletrônicas</h4>
+                        <p style="margin-bottom: 12px;">Ferramentas básicas como Excel para controle manual de produção, estoques e cálculos simples.</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Vantagens:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-plus"></i>Baixo custo</li>
+                            <li><i class="fas fa-plus"></i>Flexibilidade</li>
+                            <li><i class="fas fa-plus"></i>Fácil customização</li>
+                        </ul>
+                        <p style="font-weight: 600; margin: 12px 0 8px 0;">Desvantagens:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-minus"></i>Propensa a erros manuais</li>
+                            <li><i class="fas fa-minus"></i>Difícil integração</li>
+                            <li><i class="fas fa-minus"></i>Limitada para operações complexas</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h4 style="color: var(--color-primary); margin-bottom: 12px;">MRP I - Material Requirements Planning</h4>
+                        <p style="margin-bottom: 12px; font-style: italic;">Anos 60: Foco no planejamento de necessidades de materiais</p>
+                        <p style="margin-bottom: 12px;">Sistema focado em calcular quanto material é necessário e quando comprar/produzir.</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Características:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-check"></i>Gestão de lista de materiais (BOM)</li>
+                            <li><i class="fas fa-check"></i>Controle de estoques</li>
+                            <li><i class="fas fa-check"></i>Geração de ordens de compra e produção</li>
+                            <li><i class="fas fa-check"></i>Trabalha com capacidade infinita</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h4 style="color: var(--color-primary); margin-bottom: 12px;">MRP II - Manufacturing Resources Planning</h4>
+                        <p style="margin-bottom: 12px; font-style: italic;">Anos 80: Evolução para planejar todos os recursos</p>
+                        <p style="margin-bottom: 12px;">Além de materiais, planeja todos os recursos de manufatura (máquinas, mão de obra, capacidade).</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Diferenciais:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-star"></i>Planejamento de recursos produtivos</li>
+                            <li><i class="fas fa-star"></i>Gestão de capacidade</li>
+                            <li><i class="fas fa-star"></i>Integração com áreas financeira e engenharia</li>
+                            <li><i class="fas fa-star"></i>Controle de qualidade</li>
+                            <li><i class="fas fa-star"></i>Cenários de simulação</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h4 style="color: var(--color-primary); margin-bottom: 12px;">ERP - Enterprise Resource Planning</h4>
+                        <p style="margin-bottom: 12px; font-style: italic;">Anos 90: Integração de toda a empresa</p>
+                        <p style="margin-bottom: 12px;">Sistema integrado que gerencia todas as áreas da empresa, não apenas produção.</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Áreas Cobertas:</p>
+                        <div class="card-grid" style="margin-top: 12px;">
+                            <div style="background: var(--color-bg-1); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                                <i class="fas fa-cogs"></i> Produção
+                            </div>
+                            <div style="background: var(--color-bg-2); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                                <i class="fas fa-dollar-sign"></i> Finanças
+                            </div>
+                            <div style="background: var(--color-bg-3); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                                <i class="fas fa-users"></i> RH
+                            </div>
+                            <div style="background: var(--color-bg-4); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                                <i class="fas fa-shopping-cart"></i> Vendas
+                            </div>
+                            <div style="background: var(--color-bg-5); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                                <i class="fas fa-truck"></i> Logística
+                            </div>
+                            <div style="background: var(--color-bg-6); padding: 8px 12px; border-radius: 6px; text-align: center;">
+                                <i class="fas fa-handshake"></i> Compras
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h4 style="color: var(--color-primary); margin-bottom: 12px;">MES - Manufacturing Execution System</h4>
+                        <p style="margin-bottom: 12px; font-style: italic;">Anos 2000: Gerenciamento em tempo real do chão de fábrica</p>
+                        <p style="margin-bottom: 12px;">Sistema focado no gerenciamento do chão de fábrica em tempo real, fazendo a ponte entre o planejamento (ERP) e a execução.</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Funções Principais:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-clock"></i>Monitoramento em tempo real</li>
+                            <li><i class="fas fa-sensor"></i>Coleta de dados de máquinas e sensores</li>
+                            <li><i class="fas fa-check-double"></i>Controle de qualidade</li>
+                            <li><i class="fas fa-barcode"></i>Rastreabilidade de produtos</li>
+                            <li><i class="fas fa-clipboard-list"></i>Gestão de ordens de produção</li>
+                            <li><i class="fas fa-pause-circle"></i>Apontamento de paradas e OEE</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exemplo-box">
+                <h4><i class="fas fa-lightbulb"></i> Exemplo Prático - Indústria de Móveis</h4>
+                <p><strong>MRP I:</strong> O sistema calcula que para produzir 100 mesas, serão necessários 400 pés de mesa, 400kg de madeira e 2000 parafusos. Gera ordens de compra para itens em falta.</p>
+                <p><strong>MRP II:</strong> Além do cálculo de materiais, verifica se há capacidade de serra, lixadeira e montagem. Se não houver, sugere redistribuir a produção.</p>
+                <p><strong>ERP:</strong> Integra o pedido desde a venda até a entrega: vendas registra pedido, financeiro verifica crédito, produção fabrica, logística entrega e fiscal emite nota.</p>
+                <p><strong>MES:</strong> Monitora em tempo real: máquina de corte está operando a 85% de eficiência, operador João está na operação 30 da ordem 1234, há uma parada não programada na lixadeira.</p>
+            </div>
+        </section>
+
+        <!-- 3. Fluxo dos Processos Produtivos -->
+        <section id="processo-produtivo" class="section">
+            <div class="section-header">
+                <i class="fas fa-cogs"></i>
+                <h2>3. Fluxo dos Processos Produtivos</h2>
+            </div>
+
+            <div class="subsection">
+                <h3><i class="fas fa-circle-notch"></i> 3.1 Processo Produtivo</h3>
+                
+                <div class="card card-highlight">
+                    <h4 class="card-title">Definição</h4>
+                    <p>Sistema que transforma recursos de entrada (inputs) em saídas (outputs) de bens e serviços através de um conjunto de atividades inter-relacionadas.</p>
+                </div>
+
+                <h4 style="margin: 24px 0 16px 0;"><i class="fas fa-list"></i> 3.1.1 Classificação dos Processos Produtivos</h4>
+                
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-tag"></i> Por Padronização</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <div class="card-grid">
+                            <div class="card">
+                                <h4 class="card-title">Produtos Padronizados</h4>
+                                <p>Produção em massa com especificações uniformes. Todos os produtos são idênticos.</p>
+                                <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                                <p>Refrigerantes, parafusos, papel sulfite</p>
+                            </div>
+                            <div class="card">
+                                <h4 class="card-title">Produtos Personalizados</h4>
+                                <p>Produção sob medida conforme necessidades específicas do cliente.</p>
+                                <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                                <p>Móveis planejados, ternos sob medida, software customizado</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-stream"></i> Por Tipo de Operação</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <div class="card-grid">
+                            <div class="card">
+                                <h4 class="card-title">Processos Contínuos</h4>
+                                <p>Produção ininterrupta, alto volume, baixa variedade. O fluxo de materiais é contínuo.</p>
+                                <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                                <p>Refinarias de petróleo, indústrias químicas, siderúrgicas, papel e celulose</p>
+                            </div>
+                            <div class="card">
+                                <h4 class="card-title">Processos Discretos</h4>
+                                <p>Produção de unidades distinguíveis e individualizáveis.</p>
+                                <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                                <p>Automóveis, eletrodomésticos, smartphones, móveis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-warehouse"></i> Por Relação com Estoque (Ambiente de Produção)</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <div class="card-grid">
+                            <div class="card">
+                                <h4 class="card-title">MTS - Make to Stock</h4>
+                                <p><strong>Produzir para Estoque:</strong> Baseado em previsão de demanda</p>
+                                <p style="margin-top: 8px;">Produtos são fabricados antes do pedido do cliente</p>
+                            </div>
+                            <div class="card">
+                                <h4 class="card-title">MTO - Make to Order</h4>
+                                <p><strong>Produzir sob Encomenda:</strong> Após receber o pedido</p>
+                                <p style="margin-top: 8px;">Fabricação inicia apenas com pedido confirmado</p>
+                            </div>
+                            <div class="card">
+                                <h4 class="card-title">ATO - Assemble to Order</h4>
+                                <p><strong>Montar sob Encomenda:</strong> Componentes em estoque</p>
+                                <p style="margin-top: 8px;">Montagem final após o pedido com peças prontas</p>
+                            </div>
+                            <div class="card">
+                                <h4 class="card-title">ETO - Engineer to Order</h4>
+                                <p><strong>Projetar sob Encomenda:</strong> Projeto + Produção</p>
+                                <p style="margin-top: 8px;">Produto é projetado e produzido para o cliente</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-chart-bar"></i> Por Volume e Variedade</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Volume</th>
+                                        <th>Variedade</th>
+                                        <th>Características</th>
+                                        <th>Exemplos</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Processos de Projeto</strong></td>
+                                        <td>Muito Baixo</td>
+                                        <td>Muito Alta</td>
+                                        <td>Projetos únicos, longo tempo de execução</td>
+                                        <td>Edifícios, navios, usinas</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Jobbing</strong></td>
+                                        <td>Baixo</td>
+                                        <td>Alta</td>
+                                        <td>Pequenos lotes, alta customização</td>
+                                        <td>Oficinas, restaurantes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Lotes</strong></td>
+                                        <td>Médio</td>
+                                        <td>Média</td>
+                                        <td>Produção em grupos, variedade moderada</td>
+                                        <td>Alimentos, móveis, roupas</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Massa</strong></td>
+                                        <td>Alto</td>
+                                        <td>Baixa</td>
+                                        <td>Alto volume, produtos padronizados</td>
+                                        <td>Automóveis, eletrônicos</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Contínuos</strong></td>
+                                        <td>Muito Alto</td>
+                                        <td>Muito Baixa</td>
+                                        <td>Fluxo ininterrupto, produto único</td>
+                                        <td>Petroquímicas, energia</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3.2 Leiaute Produtivo -->
+        <section id="leiaute" class="section">
+            <div class="section-header">
+                <i class="fas fa-sitemap"></i>
+                <h2>3.2 Leiaute Produtivo</h2>
+            </div>
+
+            <div class="card card-highlight">
+                <h4 class="card-title">Definição</h4>
+                <p>Arranjo físico dos recursos transformadores (máquinas, equipamentos, pessoas) na área de produção. Um leiaute bem planejado reduz movimentação, otimiza fluxo e aumenta eficiência.</p>
+            </div>
+
+            <h4 style="margin: 24px 0 16px 0;"><i class="fas fa-th-large"></i> Tipos de Leiaute</h4>
+
+            <div class="card-grid">
+                <div class="card" style="background: var(--color-bg-1);">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <i class="fas fa-map-marker-alt" style="font-size: 3rem; color: #2563eb;"></i>
+                    </div>
+                    <h4 class="card-title">Leiaute Posicional (Posição Fixa)</h4>
+                    <p style="margin-bottom: 12px;"><strong>Característica:</strong> Produto permanece fixo, recursos se movem até ele</p>
+                    <p style="margin-bottom: 8px; font-weight: 600;">Quando usar:</p>
+                    <ul class="list-icon">
+                        <li><i class="fas fa-check"></i>Produtos grandes e pesados</li>
+                        <li><i class="fas fa-check"></i>Baixo volume</li>
+                        <li><i class="fas fa-check"></i>Projetos únicos</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                    <p>Construção de navios, aviões, edifícios</p>
+                    <div style="margin-top: 12px; padding: 8px; background: white; border-radius: 6px;">
+                        <p style="font-size: 0.85rem; margin: 0;"><strong>✓</strong> Flexibilidade | <strong>✗</strong> Alto custo de movimentação</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: var(--color-bg-3);">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <i class="fas fa-th" style="font-size: 3rem; color: #059669;"></i>
+                    </div>
+                    <h4 class="card-title">Leiaute Funcional (Por Processo)</h4>
+                    <p style="margin-bottom: 12px;"><strong>Característica:</strong> Processos similares agrupados (todas as serras juntas, todas as furadeiras juntas)</p>
+                    <p style="margin-bottom: 8px; font-weight: 600;">Quando usar:</p>
+                    <ul class="list-icon">
+                        <li><i class="fas fa-check"></i>Alta variedade de produtos</li>
+                        <li><i class="fas fa-check"></i>Pequenos lotes</li>
+                        <li><i class="fas fa-check"></i>Fluxo irregular</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                    <p>Oficinas mecânicas, hospitais, bibliotecas</p>
+                    <div style="margin-top: 12px; padding: 8px; background: white; border-radius: 6px;">
+                        <p style="font-size: 0.85rem; margin: 0;"><strong>✓</strong> Flexível | <strong>✗</strong> Movimentação complexa</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: var(--color-bg-2);">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <i class="fas fa-arrow-right" style="font-size: 3rem; color: #f59e0b;"></i>
+                    </div>
+                    <h4 class="card-title">Leiaute Linear (Por Produto)</h4>
+                    <p style="margin-bottom: 12px;"><strong>Característica:</strong> Recursos em sequência linear conforme etapas de fabricação</p>
+                    <p style="margin-bottom: 8px; font-weight: 600;">Quando usar:</p>
+                    <ul class="list-icon">
+                        <li><i class="fas fa-check"></i>Alto volume</li>
+                        <li><i class="fas fa-check"></i>Baixa variedade</li>
+                        <li><i class="fas fa-check"></i>Produtos padronizados</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                    <p>Linhas de montagem de carros, engarrafamento</p>
+                    <div style="margin-top: 12px; padding: 8px; background: white; border-radius: 6px;">
+                        <p style="font-size: 0.85rem; margin: 0;"><strong>✓</strong> Fluxo rápido | <strong>✗</strong> Baixa flexibilidade</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: var(--color-bg-5);">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <i class="fas fa-cubes" style="font-size: 3rem; color: #9333ea;"></i>
+                    </div>
+                    <h4 class="card-title">Leiaute Celular</h4>
+                    <p style="margin-bottom: 12px;"><strong>Característica:</strong> Recursos agrupados em células dedicadas a famílias de produtos</p>
+                    <p style="margin-bottom: 8px; font-weight: 600;">Quando usar:</p>
+                    <ul class="list-icon">
+                        <li><i class="fas fa-check"></i>Produtos similares</li>
+                        <li><i class="fas fa-check"></i>Lotes médios</li>
+                        <li><i class="fas fa-check"></i>Busca por eficiência</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-weight: 600;">Exemplos:</p>
+                    <p>Manufatura de computadores, maternidades</p>
+                    <div style="margin-top: 12px; padding: 8px; background: white; border-radius: 6px;">
+                        <p style="font-size: 0.85rem; margin: 0;"><strong>✓</strong> Rápido e flexível | <strong>✗</strong> Requer planejamento</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exemplo-box">
+                <h4><i class="fas fa-lightbulb"></i> Exemplo Prático - Leiaute Celular em Fábrica de Eletrônicos</h4>
+                <p>Uma fábrica de eletrônicos organiza células especializadas:</p>
+                <p><strong>Célula 1:</strong> Produz tablets - tem solda, montagem de tela, teste e embalagem</p>
+                <p><strong>Célula 2:</strong> Produz smartphones - mesmas operações, mas configuradas para smartphones</p>
+                <p><strong>Benefício:</strong> Cada célula é autônoma, reduzindo movimentação e aumentando velocidade de produção de 3 para 1,5 dias.</p>
+            </div>
+        </section>
+
+        <!-- 3.3 Roteiro de Produção -->
+        <section id="roteiro" class="section">
+            <div class="section-header">
+                <i class="fas fa-route"></i>
+                <h2>3.3 Roteiro de Produção</h2>
+            </div>
+
+            <div class="card card-highlight">
+                <h4 class="card-title">Definição</h4>
+                <p>Documento que determina a <strong>sequência tecnológica</strong> das operações a serem executadas para transformar matéria-prima em produto acabado. É como uma receita detalhada da produção.</p>
+            </div>
+
+            <h4 style="margin: 24px 0 16px 0;"><i class="fas fa-clipboard-list"></i> Componentes do Roteiro</h4>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h4 class="card-title"><i class="fas fa-sort-numeric-down"></i> Sequência</h4>
+                    <p>Operações numeradas em ordem de execução (10, 20, 30...)</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title"><i class="fas fa-map-marked-alt"></i> Centro de Trabalho</h4>
+                    <p>Setor ou máquina responsável por cada operação</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title"><i class="fas fa-clock"></i> Tempos</h4>
+                    <p>Tempo de setup (preparação) e tempo de processamento</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title"><i class="fas fa-wrench"></i> Ferramental</h4>
+                    <p>Ferramentas e dispositivos necessários</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title"><i class="fas fa-box"></i> Insumos</h4>
+                    <p>Materiais consumidos em cada etapa</p>
+                </div>
+            </div>
+
+            <div class="exemplo-box">
+                <h4><i class="fas fa-lightbulb"></i> Exemplo Prático - Roteiro de Produção: Mesa de Madeira</h4>
+                
+                <div class="table-container" style="margin-top: 16px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Op.</th>
+                                <th>Descrição</th>
+                                <th>Centro de Trabalho</th>
+                                <th>Setup</th>
+                                <th>Processo</th>
+                                <th>Insumos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>10</strong></td>
+                                <td>Corte da madeira</td>
+                                <td>Setor de Corte</td>
+                                <td>5 min</td>
+                                <td>15 min</td>
+                                <td>Madeira bruta (6kg)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>20</strong></td>
+                                <td>Lixamento</td>
+                                <td>Setor de Acabamento</td>
+                                <td>2 min</td>
+                                <td>10 min</td>
+                                <td>Peças cortadas, lixa</td>
+                            </tr>
+                            <tr>
+                                <td><strong>30</strong></td>
+                                <td>Montagem</td>
+                                <td>Setor de Montagem</td>
+                                <td>3 min</td>
+                                <td>20 min</td>
+                                <td>Peças lixadas, parafusos (20un), cola</td>
+                            </tr>
+                            <tr>
+                                <td><strong>40</strong></td>
+                                <td>Pintura e acabamento</td>
+                                <td>Setor de Pintura</td>
+                                <td>10 min</td>
+                                <td>30 min</td>
+                                <td>Tinta, verniz</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <p style="margin-top: 16px; font-weight: 600;">Tempo Total de Produção: 20 min (setup) + 75 min (processo) = 95 minutos por mesa</p>
+            </div>
+        </section>
+
+        <!-- 3.4 Mapeamento de Processos -->
+        <section id="mapeamento" class="section">
+            <div class="section-header">
+                <i class="fas fa-project-diagram"></i>
+                <h2>3.4 Mapeamento e Modelagem do Processo</h2>
+            </div>
+
+            <div class="subsection">
+                <h4><i class="fas fa-info-circle"></i> 3.4.1 Definição</h4>
+                <div class="card card-highlight">
+                    <p style="font-size: 1.05rem;">
+                        Técnica que identifica, descreve e analisa processos dentro de uma organização através de <strong>representação visual</strong>. Facilita o entendimento de como o trabalho flui e onde estão os problemas.
+                    </p>
+                </div>
+
+                <h4 style="margin: 24px 0 16px 0;"><i class="fas fa-bullseye"></i> Objetivos do Mapeamento</h4>
+                <div class="card-grid">
+                    <div class="card">
+                        <i class="fas fa-eye" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 12px;"></i>
+                        <h4 class="card-title">Entender o Trabalho</h4>
+                        <p>Visualizar como o trabalho é realmente executado</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-search" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 12px;"></i>
+                        <h4 class="card-title">Identificar Problemas</h4>
+                        <p>Encontrar gargalos, desperdícios e ineficiências</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-comments" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 12px;"></i>
+                        <h4 class="card-title">Facilitar Comunicação</h4>
+                        <p>Linguagem comum entre equipes e áreas</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 12px;"></i>
+                        <h4 class="card-title">Apoiar Melhoria</h4>
+                        <p>Base para projetos de melhoria contínua</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-clipboard-check" style="font-size: 2rem; color: var(--color-primary); margin-bottom: 12px;"></i>
+                        <h4 class="card-title">Padronizar</h4>
+                        <p>Estabelecer padrões e best practices</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h4><i class="fas fa-tools"></i> 3.4.2 Ferramentas de Mapeamento</h4>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-project-diagram"></i> Fluxograma</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="margin-bottom: 12px;"><strong>Descrição:</strong> Representação gráfica simples usando símbolos padronizados (retângulos, losangos, setas).</p>
+                        <p style="margin-bottom: 12px;"><strong>Quando usar:</strong> Processos simples, treinamentos, documentação básica</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Símbolos principais:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-square"></i>Retângulo: Atividade/Operação</li>
+                            <li><i class="fas fa-play"></i>Losango: Decisão (sim/não)</li>
+                            <li><i class="fas fa-circle"></i>Círculo: Início/Fim</li>
+                            <li><i class="fas fa-arrow-right"></i>Seta: Fluxo/Direção</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-sitemap"></i> BPMN - Business Process Model and Notation</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="margin-bottom: 12px;"><strong>Descrição:</strong> Notação sofisticada e padronizada internacionalmente para modelar processos complexos com múltiplas etapas, participantes e sistemas.</p>
+                        <p style="margin-bottom: 12px;"><strong>Quando usar:</strong> Projetos de melhoria, automação de processos, processos complexos com múltiplas áreas</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">Vantagens:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-check"></i>Padrão internacional</li>
+                            <li><i class="fas fa-check"></i>Suporta processos complexos</li>
+                            <li><i class="fas fa-check"></i>Permite automação</li>
+                            <li><i class="fas fa-check"></i>Mostra responsáveis (raias/lanes)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-stream"></i> VSM - Value Stream Mapping</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="margin-bottom: 12px;"><strong>Descrição:</strong> Mapeamento de fluxo de valor focado em identificar atividades que agregam valor e eliminar desperdícios. Ferramenta essencial do Lean Manufacturing.</p>
+                        <p style="margin-bottom: 12px;"><strong>Quando usar:</strong> Projetos Lean, eliminação de desperdícios, redução de lead time</p>
+                        <p style="font-weight: 600; margin-bottom: 8px;">O que mostra:</p>
+                        <ul class="list-icon">
+                            <li><i class="fas fa-clock"></i>Tempos de ciclo e lead time</li>
+                            <li><i class="fas fa-boxes"></i>Níveis de estoque</li>
+                            <li><i class="fas fa-exchange-alt"></i>Fluxo de informação e material</li>
+                            <li><i class="fas fa-trash-alt"></i>Desperdícios e atividades sem valor</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="expandable">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h4><i class="fas fa-th-large"></i> SIPOC</h4>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="margin-bottom: 12px;"><strong>Descrição:</strong> Visão de alto nível do processo mostrando: Suppliers (Fornecedores), Inputs (Entradas), Process (Processo), Outputs (Saídas), Customers (Clientes).</p>
+                        <p style="margin-bottom: 12px;"><strong>Quando usar:</strong> Início de projetos, entender contexto e impactos, definir escopo</p>
+                        <div class="card" style="margin-top: 16px; background: var(--color-bg-1);">
+                            <p style="text-align: center; font-weight: 600; margin-bottom: 12px;">Estrutura SIPOC</p>
+                            <p style="text-align: center;">Fornecedores → Entradas → <strong>PROCESSO</strong> → Saídas → Clientes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3.5 Árvore de Produto -->
+        <section id="arvore" class="section">
+            <div class="section-header">
+                <i class="fas fa-tree"></i>
+                <h2>3.5 Árvore de Produto</h2>
+            </div>
+
+            <div class="card card-highlight">
+                <h4 class="card-title">Definição</h4>
+                <p style="font-size: 1.05rem; margin-bottom: 12px;">
+                    Estrutura hierárquica visual (também chamada <strong>BOM - Bill of Materials</strong>) que lista todos os componentes, subcomponentes e matérias-primas necessários para fabricar um produto.
+                </p>
+                <p style="font-weight: 600; margin-bottom: 8px;">Características:</p>
+                <ul class="list-icon">
+                    <li><i class="fas fa-check"></i>Organizada em níveis hierárquicos</li>
+                    <li><i class="fas fa-check"></i>Nível 0: Produto acabado</li>
+                    <li><i class="fas fa-check"></i>Níveis inferiores: Subconjuntos e componentes</li>
+                    <li><i class="fas fa-check"></i>Especifica quantidades de cada item</li>
+                    <li><i class="fas fa-check"></i>Base para cálculo de custos e MRP</li>
+                </ul>
+            </div>
+
+            <div class="exemplo-box">
+                <h4><i class="fas fa-lightbulb"></i> Exemplo Prático - Árvore de Produto: Mesa de Madeira</h4>
+                
+                <div class="tree">
+                    <div class="tree-item tree-level-0">
+                        <i class="fas fa-box"></i>
+                        <strong>Mesa Completa (1 unidade)</strong>
+                    </div>
+                    
+                    <div class="tree-node">
+                        <div class="tree-item tree-level-1">
+                            <i class="fas fa-square"></i>
+                            <strong>Tampo (1 unidade)</strong>
+                        </div>
+                        <div class="tree-node">
+                            <div class="tree-item tree-level-2">
+                                <i class="fas fa-cube"></i>
+                                Madeira: 6 kg
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node">
+                        <div class="tree-item tree-level-1">
+                            <i class="fas fa-bars"></i>
+                            <strong>Pés (4 unidades)</strong>
+                        </div>
+                        <div class="tree-node">
+                            <div class="tree-item tree-level-2">
+                                <i class="fas fa-cube"></i>
+                                Madeira: 2 kg cada (Total: 8 kg)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node">
+                        <div class="tree-item tree-level-1">
+                            <i class="fas fa-circle"></i>
+                            <strong>Parafusos (20 unidades)</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node">
+                        <div class="tree-item tree-level-1">
+                            <i class="fas fa-tint"></i>
+                            <strong>Cola (100ml)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="margin-top: 20px; padding: 12px; background: white; border-radius: 6px; border-left: 4px solid #059669;">
+                    <strong>Aplicação no MRP:</strong> Se a empresa precisa produzir 100 mesas, o sistema calcula automaticamente: 100 tampos, 400 pés, 1.400 kg de madeira, 2.000 parafusos e 10 litros de cola.
+                </p>
+            </div>
+
+            <div class="card" style="margin-top: 24px; background: var(--color-bg-1);">
+                <h4 class="card-title"><i class="fas fa-car"></i> Exemplo Simplificado - Árvore de Produto: Automóvel</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px;">
+                    <div style="background: white; padding: 12px; border-radius: 6px; text-align: center;">
+                        <strong>Nível 0</strong><br>🚗 Carro Completo
+                    </div>
+                    <div style="background: var(--color-bg-3); padding: 12px; border-radius: 6px;">
+                        <strong>Nível 1</strong><br>
+                        • Chassi<br>
+                        • Motor<br>
+                        • Transmissão<br>
+                        • Suspensão<br>
+                        • Carroceria<br>
+                        • Sistema Elétrico
+                    </div>
+                    <div style="background: var(--color-bg-2); padding: 12px; border-radius: 6px;">
+                        <strong>Nível 2 (Motor)</strong><br>
+                        • Bloco do motor<br>
+                        • Pistões<br>
+                        • Virabrequim<br>
+                        • Cabeçote<br>
+                        • Sistema de injeção
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3.6 PERT/CPM -->
+        <section id="pert-cpm" class="section">
+            <div class="section-header">
+                <i class="fas fa-network-wired"></i>
+                <h2>3.6 Rede PERT/CPM</h2>
+            </div>
+
+            <p style="margin-bottom: 24px; font-size: 1.05rem; color: var(--color-text-secondary);">
+                Técnicas complementares de gerenciamento de projetos que ajudam a planejar, programar e controlar atividades complexas.
+            </p>
+
+            <div class="card-grid">
+                <div class="card" style="background: var(--color-bg-1);">
+                    <h4 class="card-title"><i class="fas fa-chart-gantt"></i> PERT - Program Evaluation and Review Technique</h4>
+                    <p style="margin-bottom: 12px;"><strong>Técnica de Avaliação e Revisão de Programas</strong></p>
+                    <p style="margin-bottom: 12px;">Usa métodos probabilísticos para estimar duração de projetos com incerteza.</p>
+                    
+                    <p style="font-weight: 600; margin-bottom: 8px;">Características:</p>
+                    <ul class="list-icon">
+                        <li><i class="fas fa-dice"></i>Trabalha com tempos variáveis</li>
+                        <li><i class="fas fa-calculator"></i>Três estimativas: otimista, pessimista, mais provável</li>
+                        <li><i class="fas fa-balance-scale"></i>Usa média ponderada</li>
+                        <li><i class="fas fa-question-circle"></i>Foco em projetos com incerteza</li>
+                    </ul>
+                    
+                    <div style="margin-top: 16px; padding: 12px; background: white; border-radius: 6px;">
+                        <p style="font-weight: 600; margin-bottom: 4px;">Fórmula do Tempo Esperado:</p>
+                        <p style="text-align: center; font-family: monospace; font-size: 0.95rem;">
+                            TE = (Otimista + 4×Provável + Pessimista) / 6
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: var(--color-bg-4);">
+                    <h4 class="card-title"><i class="fas fa-route"></i> CPM - Critical Path Method</h4>
+                    <p style="margin-bottom: 12px;"><strong>Método do Caminho Crítico</strong></p>
+                    <p style="margin-bottom: 12px;">Identifica a sequência de atividades críticas que determina a duração total do projeto.</p>
+                    
+                    <p style="font-weight: 600; margin-bottom: 8px;">Características:</p>
+                    <ul class="list-icon">
+                        <li><i class="fas fa-clock"></i>Trabalha com tempos fixos</li>
+                        <li><i class="fas fa-exclamation-triangle"></i>Identifica caminho crítico</li>
+                        <li><i class="fas fa-hourglass-half"></i>Calcula folgas das atividades</li>
+                        <li><i class="fas fa-tachometer-alt"></i>Foco em otimização de tempo</li>
+                    </ul>
+                    
+                    <div style="margin-top: 16px; padding: 12px; background: white; border-radius: 6px;">
+                        <p style="font-weight: 600; margin-bottom: 8px;">Conceitos-chave:</p>
+                        <p><strong>Caminho Crítico:</strong> Sequência sem folga</p>
+                        <p><strong>Folga:</strong> Tempo de atraso permitido</p>
+                        <p><strong>EDT:</strong> Data mais cedo</p>
+                        <p><strong>LDT:</strong> Data mais tarde</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px; background: var(--color-bg-3);">
+                <h4 class="card-title"><i class="fas fa-handshake"></i> PERT + CPM: Aplicação Conjunta</h4>
+                <p style="margin-bottom: 16px;">As duas técnicas são frequentemente usadas juntas para aproveitar os benefícios de ambas.</p>
+                
+                <div class="card-grid">
+                    <div style="background: white; padding: 16px; border-radius: 8px;">
+                        <p><i class="fas fa-check-circle" style="color: #059669;"></i> Visão sistêmica do projeto</p>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 8px;">
+                        <p><i class="fas fa-check-circle" style="color: #059669;"></i> Identificação de dependências</p>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 8px;">
+                        <p><i class="fas fa-check-circle" style="color: #059669;"></i> Cálculo de tempos críticos</p>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 8px;">
+                        <p><i class="fas fa-check-circle" style="color: #059669;"></i> Identificação do caminho crítico</p>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 8px;">
+                        <p><i class="fas fa-check-circle" style="color: #059669;"></i> Permite ajustes e otimizações</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exemplo-box" style="margin-top: 24px;">
+                <h4><i class="fas fa-lightbulb"></i> Exemplo Prático - Rede PERT/CPM: Construção de uma Casa</h4>
+                
+                <div class="table-container" style="margin: 16px 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Atividade</th>
+                                <th>Duração</th>
+                                <th>Predecessoras</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>A</strong></td>
+                                <td>Fundação</td>
+                                <td>10 dias</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>B</strong></td>
+                                <td>Paredes</td>
+                                <td>15 dias</td>
+                                <td>A</td>
+                            </tr>
+                            <tr>
+                                <td><strong>C</strong></td>
+                                <td>Telhado</td>
+                                <td>8 dias</td>
+                                <td>B</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D</strong></td>
+                                <td>Instalações elétricas</td>
+                                <td>5 dias</td>
+                                <td>B</td>
+                            </tr>
+                            <tr>
+                                <td><strong>E</strong></td>
+                                <td>Instalações hidráulicas</td>
+                                <td>6 dias</td>
+                                <td>B</td>
+                            </tr>
+                            <tr style="background: #fee2e2;">
+                                <td><strong>F</strong></td>
+                                <td>Acabamento</td>
+                                <td>12 dias</td>
+                                <td>C, D, E</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="network-diagram">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h5 style="color: var(--color-text); margin-bottom: 16px;">Diagrama de Rede Simplificado</h5>
+                        <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px;">
+                            <div class="activity-node critical">
+                                <div class="activity-code">A</div>
+                                <div>Fundação</div>
+                                <div class="activity-duration">10 dias</div>
+                            </div>
+                            <span style="font-size: 1.5rem;">→</span>
+                            <div class="activity-node critical">
+                                <div class="activity-code">B</div>
+                                <div>Paredes</div>
+                                <div class="activity-duration">15 dias</div>
+                            </div>
+                            <span style="font-size: 1.5rem;">→</span>
+                            <div class="activity-node critical">
+                                <div class="activity-code">C</div>
+                                <div>Telhado</div>
+                                <div class="activity-duration">8 dias</div>
+                            </div>
+                            <span style="font-size: 1.5rem;">→</span>
+                            <div class="activity-node critical">
+                                <div class="activity-code">F</div>
+                                <div>Acabamento</div>
+                                <div class="activity-duration">12 dias</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; text-align: left;">
+                            <p style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 8px;">Atividades D e E podem ser executadas em paralelo com C</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #fee2e2; padding: 16px; border-radius: 8px; border-left: 4px solid #dc2626; margin-top: 16px;">
+                    <p style="font-weight: 600; margin-bottom: 8px; color: #991b1b;">
+                        <i class="fas fa-exclamation-triangle"></i> CAMINHO CRÍTICO: A → B → C → F
+                    </p>
+                    <p style="color: #7f1d1d;">
+                        <strong>Duração Total do Projeto:</strong> 10 + 15 + 8 + 12 = <strong>45 dias</strong>
+                    </p>
+                    <p style="margin-top: 8px; color: #7f1d1d;">
+                        Qualquer atraso nas atividades A, B, C ou F afetará o prazo final do projeto!
+                    </p>
+                </div>
+
+                <div style="background: var(--color-bg-3); padding: 16px; border-radius: 8px; margin-top: 12px;">
+                    <p style="font-weight: 600; margin-bottom: 8px;">
+                        <i class="fas fa-info-circle"></i> Atividades com Folga:
+                    </p>
+                    <p><strong>D (Elétrica):</strong> Pode atrasar até 3 dias sem impactar o projeto</p>
+                    <p><strong>E (Hidráulica):</strong> Pode atrasar até 2 dias sem impactar o projeto</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="margin-top: 60px; padding: 32px; text-align: center; border-top: 1px solid var(--color-border); color: var(--color-text-secondary);">
+            <p style="margin-bottom: 8px;"><i class="fas fa-book"></i> <strong>Gestão da Produção - Guia Completo</strong></p>
+            <p>Conteúdo baseado em conceitos do SENAI e melhores práticas da indústria</p>
+            <p style="margin-top: 16px; font-size: 0.9rem;">© 2025 - Material Educacional</p>
+        </footer>
+    </main>
+
+    <script>
+        // Toggle sidebar em dispositivos móveis
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Função do menu accordion (sanfona)
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            const allHeaders = document.querySelectorAll('.accordion-header');
+            const allContents = document.querySelectorAll('.accordion-content');
+            
+            // Verificar se este accordion já está ativo
+            const isActive = header.classList.contains('active');
+            
+            // Fechar todos os accordions
+            allHeaders.forEach(h => h.classList.remove('active'));
+            allContents.forEach(c => c.classList.remove('active'));
+            
+            // Se não estava ativo, abrir este
+            if (!isActive) {
+                header.classList.add('active');
+                content.classList.add('active');
+            }
+        }
+
+        // Navegação suave
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // Fechar sidebar em mobile após clicar
+                    if (window.innerWidth <= 768) {
+                        sidebar.classList.remove('active');
+                    }
+                    
+                    // Atualizar link ativo
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Highlight do link ativo ao rolar a página
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const sections = document.querySelectorAll('.section');
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Função para expandir/colapsar conteúdo
+        function toggleExpand(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.expand-icon');
+            
+            content.classList.toggle('active');
+            icon.classList.toggle('rotated');
+        }
+
+        // Fechar sidebar ao clicar fora (mobile)
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
